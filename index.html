@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The “It Girl” Advent Calendar</title>
+<meta name="claude:search" content="An interactive Christmas advent calendar with 24 clickable gift doors, each revealing one paragraph from a college research essay on Instagram influencer culture and the 'It Girl' phenomenon, centered on Hailey Bieber and Rhode. Styled in pastel Christmas colors (satin pink, mint, blue, orange, brown) with a snowy winter-wonderland scene: a penguin, reindeer, polar bear, Christmas tree, Mrs. Claus, and an Instagram-ring icon. Resembles a digital gift-countdown or research-project showcase page.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  color-scheme: light;
+  --sky-top:#d7ecf5; --sky-bot:#fcebf1; --card:#fffdfb; --text:#2b2522; --text-soft:#6a5f58;
+  --pink:#f3c7db; --pink-ink:#7a3b57; --blue:#bcdcee; --blue-ink:#28506b;
+  --mint:#c3e8d2; --mint-ink:#1f4a34; --green:#355c3a;
+  --orange:#ff9d5c; --orange-ink:#5c2e0c; --yellow:#ffd873; --yellow-ink:#5c4a0c;
+  --grey-l:#ece9e5; --grey-d:#54534f; --brown:#8a5a39; --brown-l:#cda375;
+  --black:#201c1a; --satin:#161311;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --sky-top:#141b22; --sky-bot:#231821; --card:#2a2522; --text:#f1ece6; --text-soft:#c9c0b8;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --sky-top:#141b22; --sky-bot:#231821; --card:#2a2522; --text:#f1ece6; --text-soft:#c9c0b8;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; min-height:100%;
+  font-family: ui-sans-serif, system-ui, "Segoe UI", Verdana, sans-serif;
+  background:linear-gradient(var(--sky-top), var(--sky-bot)); color:var(--text);
+  overflow-x:hidden;
+}
+.snow{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0;}
+.flake{position:absolute; top:-5%; border-radius:50%; background:#fff; animation:fall linear infinite;}
+@keyframes fall{ to{ transform:translateY(112vh) translateX(var(--drift,0)); } }
+
+header{position:relative; z-index:1; text-align:center; padding:34px 18px 6px;}
+h1{
+  font-family: ui-rounded, "SF Pro Rounded", Verdana, sans-serif;
+  font-size:clamp(1.6rem,5vw,2.5rem); margin:0 0 6px; letter-spacing:.2px;
+}
+.subtitle{margin:0 auto 6px; max-width:560px; color:var(--text-soft); font-size:1rem; line-height:1.4;}
+.byline{margin:0; font-size:.85rem; color:var(--text-soft);}
+
+.scene{position:relative; z-index:1; display:flex; justify-content:center; align-items:flex-end; gap:16px; flex-wrap:wrap; padding:18px 10px 4px;}
+.scene svg{width:58px; height:auto; animation:bob 3.6s ease-in-out infinite;}
+.scene svg:nth-child(2){animation-delay:.5s;}
+.scene svg:nth-child(3){animation-delay:1s;}
+.scene svg:nth-child(4){animation-delay:1.5s;}
+.scene svg:nth-child(5){animation-delay:.3s;}
+.scene svg:nth-child(6){animation-delay:.8s;}
+@keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+
+.hint{position:relative; z-index:1; text-align:center; color:var(--text-soft); font-size:.85rem; margin:4px 0 18px;}
+
+.cal-grid{
+  position:relative; z-index:1;
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(68px,1fr));
+  gap:10px; max-width:860px; margin:0 auto; padding:0 16px 50px;
+}
+.door{
+  aspect-ratio:1; border:none; border-radius:16px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.25rem; font-weight:700; box-shadow:0 3px 10px rgba(0,0,0,.18);
+  transition:transform .15s ease;
+}
+.door:hover, .door:focus-visible{ transform:translateY(-3px) scale(1.05); outline:2px solid var(--orange); outline-offset:2px;}
+.door.opened{opacity:.5;}
+.door-0{background:linear-gradient(145deg,var(--pink),#fff3f8); color:var(--pink-ink);}
+.door-1{background:linear-gradient(145deg,var(--blue),#eef8fc); color:var(--blue-ink);}
+.door-2{background:linear-gradient(145deg,var(--mint),#eefaf3); color:var(--mint-ink);}
+.door-3{background:linear-gradient(145deg,var(--orange),#ffd9b8); color:var(--orange-ink);}
+.door-4{background:linear-gradient(145deg,var(--yellow),#fff3d1); color:var(--yellow-ink);}
+.door-5{background:linear-gradient(145deg,var(--grey-d),#7c7b77); color:#fff;}
+.door-6{background:linear-gradient(145deg,var(--brown),var(--brown-l)); color:#fff;}
+.door-7{background:linear-gradient(145deg,var(--satin),#3a342f); color:#fff;}
+
+.overlay{position:fixed; inset:0; background:rgba(10,8,12,.58); display:none; align-items:center; justify-content:center; padding:20px; z-index:50;}
+.overlay.show{display:flex;}
+.modal{
+  background:var(--card); color:var(--text); border-radius:20px; width:100%; max-width:540px;
+  max-height:85vh; overflow-y:auto; padding:24px 26px 26px; position:relative;
+  box-shadow:0 20px 50px rgba(0,0,0,.35);
+}
+.modal .close{
+  position:absolute; top:10px; right:12px; background:none; border:none; font-size:1.5rem;
+  line-height:1; cursor:pointer; color:var(--text-soft); padding:6px;
+}
+.ig-head{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+.ig-ring{width:42px; height:42px; border-radius:50%; flex-shrink:0;
+  background:linear-gradient(135deg,var(--pink),var(--orange),var(--yellow));
+  display:flex; align-items:center; justify-content:center;}
+.ig-ring span{width:34px; height:34px; border-radius:50%; background:var(--card); display:block;}
+.ig-handle{font-weight:700; font-size:.95rem;}
+.ig-handle small{display:block; font-weight:400; color:var(--text-soft); font-size:.78rem;}
+.day-badge{display:inline-block; background:var(--mint); color:var(--mint-ink); padding:3px 12px; border-radius:14px; font-size:.78rem; font-weight:700; margin-bottom:10px;}
+.modal p{line-height:1.6; font-size:.98rem; margin:0 0 10px;}
+.modal a{color:var(--orange-ink);}
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow"></div>
+
+<header>
+  <h1>🎄 The “It Girl” Advent Calendar 🎄</h1>
+  <p class="subtitle">A multimodal countdown through my research on Instagram, influencer culture, and the making of an “It Girl” — one paragraph a day.</p>
+  <p class="byline">by Alexa Arvanitopoulos · 01:355:104 BB · Dr. Masiello</p>
+</header>
+
+<div class="scene" aria-hidden="true">
+  <svg viewBox="0 0 60 70"><ellipse cx="30" cy="40" rx="22" ry="28" fill="var(--black)"/><ellipse cx="30" cy="46" rx="13" ry="20" fill="#fff"/><circle cx="23" cy="20" r="3" fill="#fff"/><circle cx="37" cy="20" r="3" fill="#fff"/><circle cx="24" cy="19" r="1.4" fill="var(--black)"/><circle cx="38" cy="19" r="1.4" fill="var(--black)"/><polygon points="27,24 33,24 30,30" fill="var(--orange)"/><ellipse cx="18" cy="60" rx="7" ry="3" fill="var(--orange)"/><ellipse cx="42" cy="60" rx="7" ry="3" fill="var(--orange)"/></svg>
+
+  <svg viewBox="0 0 70 70"><ellipse cx="35" cy="48" rx="20" ry="16" fill="var(--brown)"/><circle cx="35" cy="24" r="14" fill="var(--brown-l)"/><path d="M25 14 L20 3 M25 14 L30 5" stroke="var(--brown)" stroke-width="2" fill="none"/><path d="M45 14 L50 3 M45 14 L40 5" stroke="var(--brown)" stroke-width="2" fill="none"/><circle cx="29" cy="24" r="2" fill="var(--black)"/><circle cx="41" cy="24" r="2" fill="var(--black)"/><circle cx="35" cy="32" r="4" fill="var(--orange)"/></svg>
+
+  <svg viewBox="0 0 60 80"><polygon points="30,4 10,34 50,34" fill="var(--green)"/><polygon points="30,22 6,52 54,52" fill="var(--mint)"/><polygon points="30,40 2,70 58,70" fill="var(--green)"/><rect x="24" y="70" width="12" height="10" fill="var(--brown)"/><circle cx="20" cy="45" r="3" fill="var(--yellow)"/><circle cx="40" cy="55" r="3" fill="var(--orange)"/><circle cx="28" cy="60" r="3" fill="var(--pink)"/></svg>
+
+  <svg viewBox="0 0 70 60"><ellipse cx="35" cy="40" rx="24" ry="18" fill="#fff"/><circle cx="35" cy="20" r="14" fill="#fff"/><circle cx="24" cy="11" r="5" fill="#fff"/><circle cx="46" cy="11" r="5" fill="#fff"/><circle cx="30" cy="19" r="1.6" fill="var(--black)"/><circle cx="40" cy="19" r="1.6" fill="var(--black)"/><ellipse cx="35" cy="25" rx="3" ry="2" fill="var(--grey-d)"/></svg>
+
+  <svg viewBox="0 0 60 90"><path d="M30 30 L12 85 L48 85 Z" fill="var(--pink)"/><circle cx="30" cy="20" r="14" fill="var(--brown-l)"/><path d="M16 14 Q30 -2 44 14 Q44 6 30 4 Q16 6 16 14Z" fill="var(--grey-l)"/><circle cx="25" cy="20" r="1.6" fill="var(--black)"/><circle cx="35" cy="20" r="1.6" fill="var(--black)"/><rect x="10" y="78" width="40" height="8" fill="#fff"/></svg>
+
+  <svg viewBox="0 0 70 70"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--pink)"/><stop offset=".5" stop-color="var(--orange)"/><stop offset="1" stop-color="var(--yellow)"/></linearGradient></defs><rect x="10" y="4" width="50" height="62" rx="10" fill="var(--grey-d)"/><rect x="14" y="10" width="42" height="50" rx="4" fill="#fff"/><circle cx="35" cy="35" r="14" fill="url(#ig)"/><circle cx="35" cy="35" r="9" fill="#fff"/></svg>
+</div>
+
+<p class="hint">Every door is unlocked for this project — click any day to read that part of the essay. 🤍</p>
+
+<div class="cal-grid" id="grid"></div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <button class="close" id="closeBtn" aria-label="Close">✕</button>
+    <div class="ig-head">
+      <div class="ig-ring"><span></span></div>
+      <div class="ig-handle">theitgirl.project<small id="modalSection"></small></div>
+    </div>
+    <div class="day-badge" id="modalDay"></div>
+    <p id="modalText"></p>
+    <p id="modalLink"></p>
+  </div>
+</div>
+
+<script>
+const days = [
+{t:"Intro — The Greece Yacht Moment", x:`Every summer, Greece becomes more than my vacation spot — it's a camera roll waiting to happen. It's the selfishness within me that takes advantage of my country, where taking pictures and deciding which ones deserve a spot on my Instagram is hyper-focused in my mind. One sunny afternoon in late July of 2026, I spotted a large yacht on Kathisma Beach in Greece, near a village named Agios Nikitas. I had recently seen a post on Kylie and Kendall Jenner's feed as they spent their summer vacation in Greece on a yacht — the same yacht I spotted from miles away. Capturing a perfect picture is not as realistic or effortless as it appears on Instagram, yet these images often shape what people admire and aspire to recreate. That's how it came to me, sitting in class, how consumed I was in nailing the perfect Instagram post to become somewhat similar to the “It Girl” of 2026.`},
+{t:"Intro — Defining the “It Girl”", x:`The Gen-Z term “It Girl” is a woman who captures public attention and sets trends through appearance, personality, and lifestyle. Today, this admiration has shifted toward a new generation of women, from Hailey Bieber and her Rhode beauty empire to Alix Earle and her viral skincare line. Instagram has made it more efficient to follow these women and recreate their looks with a click of a button. I'm constantly drawn to how certain women become recognized as the next “It Girl,” and who ultimately decides this status. “Status” refers to a person's social standing or level of recognition within a particular group in society.`},
+{t:"Background — What Is Instagram?", x:`Before Instagram became a platform for influencers and celebrity recognition, it was a simple way for people to share small bits of everyday life. Users can choose a public profile, letting anyone engage with their posts, or a private one, limited to approved followers. Instagram has since expanded to feature Stories, Reels, an Explore Page, and direct messaging — each feature helping women gain public attention and establish themselves as modern “It Girls.”`, link:{label:"Referenced video — Instagram's origin", url:"https://www.youtube.com/watch?v=QRxxLUJ9G-c"}},
+{t:"Background — Reaching Millions", x:`Instagram's popularity lets influencers reach audiences beyond their immediate social circles. CreatorFlow's article reports more than 3 billion monthly users, and that 79% of U.S. adults ages 18–29 use the app. The bigger the audience, the more possibilities users have to gain recognition — building an engaging personal image, attracting brand partnerships, and turning everyday choices into trends followers want to recreate.`},
+{t:"Background — Why We Follow Influencers", x:`Social media influencers (SMIs) have become important pieces in how brands connect with consumers. Researchers Jung Ah Lee, Sabitha Sudarshan, Kristen L. Sussman, Laura F. Bright, and Matthew S. Eastin identify four motivations for following SMIs on Instagram: authenticity, consumerism, creative inspiration, and envy. Each relates to followers' trust, purchase frequency, and materialistic tendencies — suggesting that following influencers extends far beyond entertainment.`},
+{t:"Background — Materialism & Admiration", x:`“It Girl” status extends beyond the attention a woman receives, as her influence can shape what her audience considers desirable. When an influencer's brands become associated with the lifestyle her followers admire, followers may want the lifestyle those products represent, not just the products themselves. Materialistic consumers are “more likely to fancy and worship SMIs,” showing a strong admiration for influencers and the lifestyles they present.`},
+{t:"Background — Building Trust Over Time", x:`The modern “It Girl” is admired not only for her appearance but her creative style. Researchers Daniel Belanche, Luis V. Casaló, Marta Flavián, and Sergio Ibáñez-Sánchez describe influencers as occupying a position “somewhere between friends and distant celebrities.” That word “friend” reveals why followers trust an influencer's recommendations — they feel personally connected rather than simply watching a public figure.`},
+{t:"Perspective 1 — Meet Hailey Bieber", x:`Viewers play an important role in shaping who becomes the next “It Girl.” Hailey Bieber, an American model who started her career in 2014 and later married Justin Bieber, gained even greater recognition — but her popularity isn't centered around her husband's fame. In TIME, Lucy Feldman notes Bieber has more than 76 million followers, and that “women everyday copy her hairstyles, her nails, her outfits.”`},
+{t:"Perspective 1 — The Birth of Rhode", x:`Bieber's relationship with her audience helped found her skincare company, Rhode, launched in June 2022. Her social media presence created demand before the brand even launched. Co-founder Michael D. Ratner describes building “an ecosystem of hours and hours of content, hundreds and hundreds of millions of views.” By sharing her genuine opinions, Bieber built an audience interested in her for who she is — not just “another Bieber.”`},
+{t:"Perspective 1 — The Cost of Fame", x:`The “It Girl” title comes with a cost of negative attention and harsh criticism. Researchers Ni Komang Gita Risma Diantari, Anak Agung Istri Manik Warmadewi, and I Gusti Ayu Agung Dian Susanthi use linguist Jonathan Culpeper's framework of impoliteness to study comments on Hailey Bieber's posts — showing that “It Girl” status means being exposed to public judgment about fashion, appearance, and behavior, not just gaining followers.`},
+{t:"Perspective 1 — 3 Ways People Are Rude Online", x:`Bald-on-record impoliteness is directly criticizing someone without softening the words — one commenter used profanity to express hatred toward Bieber. Positive impoliteness attacks someone's desire to be liked; one commenter wrote, “She can't even dress well. Her fashion sucks just like her.” Negative impoliteness makes someone feel intimidated or disrespected — showing how fast one post can become a target for public evaluation.`},
+{t:"Perspective 1 — Sarcasm & Silence", x:`Sarcasm or mock politeness uses words that seem kind but are meant to be rude — a commenter wrote “u beautiful?” to twist the comment's real meaning. Withholding politeness means skipping manners where they're expected, like ignoring someone. In Hailey's case, commenters purposely ignored basic courtesy. Together, these strategies show how harsh opinions and disrespect can attack an “It Girl's” appearance over a single posed photo.`},
+{t:"Perspective 1 — A Confession", x:`If it was not obvious, I am a big fan of Hailey Bieber myself — with Rhode taking up my bathroom counter space, and those exact black sunglasses from her post sitting in the cup holder of my car. I fall easily into her trends online, so examining the criticism she receives shows how people can be negative or positive toward an “It Girl” simply because they don't hold her status.`},
+{t:"Perspective 2 — Enter Mark Zuckerberg", x:`Mark Zuckerberg, co-founder and CEO of Meta, is an important stakeholder when examining how Instagram determines “It Girl” status. Meta owns Instagram, Facebook, and WhatsApp, with growing investment in AI — including Muse, a personal AI agent for influencers. My interest grew from watching The Social Network in my Honors Business class. In an interview with Sources podcast host Alex Heath, Zuckerberg discusses Meta's future and how AI will keep shaping social media.`, link:{label:"Referenced video — Zuckerberg × Sources podcast", url:"https://www.youtube.com/watch?v=Lx8lrn-cytc"}},
+{t:"Perspective 2 — “Personal Superintelligence”", x:`Zuckerberg explains his vision of “personal superintelligence” — using AI to empower individuals to pursue what's meaningful to them, from relationships to creative projects. He believes AI should be accessible to everyone, not controlled by a few companies. His vision shows how Instagram can give more women the chance to gain influence and become the next “It Girl,” since creators no longer need traditional fame through magazines or Hollywood.`},
+{t:"Perspective 2 — The Algorithm & Muse", x:`Instagram's business model, according to Zuckerberg, shapes who gets to be an “It Girl.” Meta plans to give Muse away for free, offering “100 million free tokens a week,” making money by taking a small percentage whenever users shop through AI. As an influencer's popularity grows, brands pay her to promote their products — meaning “It Girl” status is partly determined by Instagram's algorithm.`},
+{t:"Perspective 2 — Instagram vs. TikTok", x:`Meta faces competition from TikTok, making it important to keep users' attention on Instagram. Zuckerberg explains Meta plans to limit how much time teenagers spend on Instagram, since users might otherwise switch to TikTok. This shows how competition for users can influence who becomes the next “It Girl” — visibility can shift if views or likes drop due to these restrictions.`},
+{t:"Perspective 3 — Celebrity Capital & The Hunger Games", x:`When I see “Celebrity Capital” in an article, I think of the Capitol in The Hunger Games, which my mother and I rewatch every year. Researchers Gillian Brooks, Jenna Drenten, and Mikolaj Jan Piskorski define celebrity capital as “accumulated media visibility” through repeated exposure. Rather than tributes fighting for survival, influencers compete for survival online through followers and likes — which ultimately gives them their profit.`},
+{t:"Perspective 3 — Charli D'Amelio's Rise", x:`Social media has changed celebrity culture because ordinary people now gain public attention without first becoming famous through traditional media. At only 15, Charli D'Amelio had more than 40 million TikTok followers and nearly 12 million on Instagram, leading to a talent agency contract, a Super Bowl commercial, a Dunkin' collaboration, and a reality series — all from a dance move. Follower counts make modern “It Girls” an important symbol of status for brands.`},
+{t:"Perspective 3 — “Attention Labor”", x:`Influencers must continuously work to attract and maintain their audiences — a process researchers call “attention labor.” Beauty influencer Blair Fowler explains that one video involves lighting, camera angles, getting ready, filming, and editing, taking up to an entire day. “It Girls” create content every day, revealing how Instagram creates pressure to stay visible and keep audiences interested.`},
+{t:"Perspective 3 — Community Over Clout", x:`An influencer with a smaller but loyal audience can have just as much influence as someone with millions of followers. “Community-centric KPIs” measure audience commitment through likes, shares, and comments. “Content traversal” tracks how posts spread as people share them with friends, helping influencers reach a bigger audience. “It Girls” earn their place online by creating a presence people cannot stop engaging with.`},
+{t:"Conclusion — Looking Back", x:`If I scroll up to page one of my paper, I remember the excitement of choosing a topic I genuinely admired for Project 4. Traveling to Greece every summer is my most memorable family trip — that yacht owned by Kendall and Kylie Jenner sparked my interest in how Instagram creates and maintains popularity. Before my research, I believed becoming an It Girl came naturally. By the end of every paragraph, I realized there is so much more behind the pictures that keep me hooked every day.`},
+{t:"Conclusion — What Hailey Taught Me", x:`My first stakeholder, Hailey Bieber, and her success with Rhode proves how an influencer can use her personal image and her audience's trust to build a brand — though visibility comes with criticism and pressure. As Belanche and colleagues describe, influencers exist “somewhere between friends and distant celebrities,” so connected followers trust their recommendations. An “It Girl's” popularity does not exist independently of Instagram or its audience; the cycle continues from person to person.`},
+{t:"Conclusion — Final Thoughts", x:`One of the most interesting parts of my paper was connecting Celebrity Capital to The Hunger Games — I never expected a project on the “It Girl” to remind me of a movie so unlike one. That connection made me think differently about popularity and who influences it. Being an “It Girl” is more about how others perceive and respond to her than how she feels about herself. I want to become more aware of how Instagram shapes what I see and admire, and think more critically instead of assuming everything I see is real.`}
+];
+
+const grid = document.getElementById('grid');
+days.forEach((d,i)=>{
+  const b = document.createElement('button');
+  b.className = 'door door-' + (i % 8);
+  b.textContent = i + 1;
+  b.setAttribute('aria-label', 'Day ' + (i+1));
+  b.onclick = () => openDay(i, b);
+  grid.appendChild(b);
+});
+
+const overlay = document.getElementById('overlay');
+function openDay(i, btn){
+  btn.classList.add('opened');
+  document.getElementById('modalSection').textContent = ' · ' + days[i].t.split(' — ')[1];
+  document.getElementById('modalDay').textContent = 'Day ' + (i+1) + ' — ' + days[i].t.split(' — ')[0];
+  document.getElementById('modalText').textContent = days[i].x;
+  const linkEl = document.getElementById('modalLink');
+  if(days[i].link){
+    linkEl.innerHTML = '🎥 <a href="' + days[i].link.url + '" target="_blank" rel="noopener">' + days[i].link.label + '</a>';
+  } else {
+    linkEl.innerHTML = '';
+  }
+  overlay.classList.add('show');
+}
+function closeModal(){ overlay.classList.remove('show'); }
+document.getElementById('closeBtn').onclick = closeModal;
+overlay.addEventListener('click', e => { if(e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
+const snow = document.getElementById('snow');
+for(let i=0;i<20;i++){
+  const f = document.createElement('div');
+  f.className = 'flake';
+  const size = 3 + Math.random()*4;
+  f.style.left = Math.random()*100 + '%';
+  f.style.width = size + 'px';
+  f.style.height = size + 'px';
+  f.style.opacity = 0.35 + Math.random()*0.55;
+  f.style.setProperty('--drift', (Math.random()*40-20) + 'px');
+  f.style.animationDuration = (9 + Math.random()*10) + 's';
+  f.style.animationDelay = (Math.random()*12) + 's';
+  snow.appendChild(f);
+}
+</script>
+</body>
+</html>
